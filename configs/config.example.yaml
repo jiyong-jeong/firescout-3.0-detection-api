@@ -1,0 +1,93 @@
+# Firescout Detection API Configuration
+# Copy this file to config.yaml and modify as needed
+
+# Inference settings
+inference:
+  fire_model_path: "best.onnx"
+  device: "auto"  # auto, cuda, mps, cpu
+  batch_size: 1
+  conf_threshold: 0.01
+  iou_threshold: 0.45
+  image_size: [640, 640]
+  half_precision: true
+  max_det: 300
+  augment: false
+  agnostic_nms: false
+  retina_masks: false
+
+# Cloud service settings
+cloud:
+  enabled: true
+  url: "https://api.firescout.example.com"
+  token: "${CLOUD_API_TOKEN}"  # Set via environment variable
+  fire_threshold: 0.05
+  smoke_threshold: 0.05
+  bypass_inference: false
+  max_image_size_mb: 5
+  timeout_seconds: 30
+  retry_count: 3
+  retry_delay: 1.0
+  connection_pool_size: 100
+
+# Anonymization settings
+anonymization:
+  enabled: true
+  coco_path: "coco.onnx"
+  plate_path: "plate.onnx"
+  conf_threshold: 0.01
+  nms_threshold: 0.4
+  input_size: [640, 640]
+  blur_strength: 21
+  blur_method: "gaussian"  # gaussian, mosaic, blackout
+  detect_persons: true
+  detect_plates: true
+
+# Performance settings
+performance:
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
+  cudnn_benchmark: true
+  amp_enabled: true
+  compile_model: false
+  optimization_level: "O1"
+
+# Server settings
+server:
+  host: "0.0.0.0"
+  port: 9999
+  workers: 1
+  reload: false
+  log_level: "info"
+  access_log: true
+  cors_origins: ["*"]
+  max_request_size: 104857600  # 100MB
+
+# Platform-specific overrides
+platform_overrides:
+  macos:
+    performance.num_workers: 8
+    performance.pin_memory: false
+    inference.half_precision: true
+  windows:
+    performance.num_workers: 0
+    performance.persistent_workers: false
+  linux:
+    performance.num_workers: 4
+    performance.cudnn_benchmark: true
+
+# GPU-specific overrides
+gpu_overrides:
+  apple_metal:
+    inference.batch_size: 4
+    performance.amp_enabled: true
+    inference.device: "mps"
+  nvidia_cuda:
+    inference.batch_size: 8
+    performance.cudnn_benchmark: true
+    inference.half_precision: true
+  cpu_only:
+    inference.batch_size: 1
+    inference.half_precision: false
+    performance.amp_enabled: false

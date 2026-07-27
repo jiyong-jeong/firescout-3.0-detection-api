@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  detection-api-service-app:
+    image: YOUR_REGISTRY/firescout-3.0-detection-api:latest
+    container_name: detection-api-service
+    platform: linux/x86_64
+    restart: always
+    ports:
+      - 9999:9999
+    environment:
+      - JSON_AS_ASCII=False
+      - LOG_LEVEL=INFO
+    volumes:
+      - uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9999').read()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - app-network
+
+volumes:
+  uploads:
+    name: detection-api-uploads
+
+networks:
+  app-network:
+    driver: bridge
